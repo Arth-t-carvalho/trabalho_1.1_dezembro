@@ -1,0 +1,266 @@
+/* ===== RESET ===== */
+* {
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+body {
+    background: #9c9c9c;
+    color: #e5e5e5;
+}
+
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #000;
+    padding: 18px 60px;
+    border-bottom: 1px solid #111;
+    box-shadow: 0 2px 15px rgba(255, 255, 255, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 35px;
+    list-style: none;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #aaa;
+    font-weight: 500;
+    transition: 0.3s;
+    position: relative;
+}
+
+.nav-links a::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0%;
+    height: 2px;
+    background: white;
+    transition: width 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: #fff;
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+.container2 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.formulario {
+    margin-top: 50px;
+    background: #00000060;
+    padding: 45px 50px;
+    border-radius: 14px;
+    box-shadow: 0 0 25px rgba(255, 255, 255, 0.04);
+    width: 95%;
+    transition: all 0.3s ease;
+    border: 1px solid #1a1a1a;
+}
+
+.formulario:hover {
+    box-shadow: 0 0 40px rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+}
+
+.formulario h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #f5f5f5;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.formulario label {
+    display: block;
+    margin-bottom: 6px;
+    color: #fff3f3;
+    font-size: 0.9rem;
+}
+
+.formulario input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #1a1a1a;
+    border-radius: 8px;
+    margin-bottom: 22px;
+    background: #000;
+    color: #f1f1f1;
+    outline: none;
+    transition: all 0.25s ease;
+}
+
+
+.formulario select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #1a1a1a;
+    border-radius: 8px;
+    margin-bottom: 22px;
+    background: #000;
+    color: #f1f1f1;
+    outline: none;
+    transition: all 0.25s ease;
+    text-align: center;
+}
+
+.formulario input:hover {
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.07);
+}
+
+.formulario input:focus {
+    border-color: #fff;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+}
+
+/* ===== BOTÃO ===== */
+button {
+    width: 100%;
+    background: #0f0f0f;
+    color: #fff;
+    border: 1px solid #1a1a1a;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 1s ease;
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.05);
+}
+
+button:hover {
+    background: #fff;
+    color: #000;
+    transform: scale(1.01);
+    border: 3px solid rgb(231, 228, 228);
+    box-shadow: 0 0 35px rgba(255, 255, 255, 0.3);
+}
+
+
+
+
+.container-tabela {
+    display: none;
+    z-index: 999;
+    min-height: 600px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 10px;
+    margin-top: 10px;
+    margin-bottom: 50px;
+    background-color: #ffffff;
+    position: absolute;
+    border-radius: 35px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 1500px;
+    padding: 20px;
+    border: 1px solid #aaa;
+
+}
+
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #0f0f0f;
+}
+
+th,
+td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #080808;
+    border-radius: 35px;
+    color: white;
+    position: sticky;
+    top: 0;
+}
+
+
+#divInputExtra {
+    margin-top: 15px;
+    display: none;
+}
+
+#meuContainer,
+#meuContainer2 {
+    display: none;
+    margin-top: 20px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    background-color: #f9f9f9;
+}
+
+.container-tabela table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.container-tabela th,
+.container-tabela td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    background-color: #ffffff; /* Cor do fundo do ícone */
+    border-radius: 3px;
+    /* Você pode adicionar mais estilos aqui */
+}
+  .modal-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal {
+            width: 400px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .close-btn {
+            background: red;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            margin-top: 15px;
+            cursor: pointer;
+        }
