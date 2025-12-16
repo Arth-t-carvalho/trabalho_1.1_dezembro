@@ -1,142 +1,169 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-       <nav class="navbar">
-        <div class="logo">Biblioteca</div>
-        <ul class="nav-links">
-            <li><a href="./cadastro_obra.php">cadastro livro</a></li>
-            <li><a href="./cadastro_autor.php">cadastro autor</a></li>
-            <li><a href="./cadastro_editora.php">cadastro editora</a></li>
-            <li><a href="./cadastro_emprestimo.php">cadastro emprestimo</a></li>
-            <li><a href="./cadastro_usuario.php">cadastro usuario</a></li>
-            <li><a href="./livros_emprestados.php">livros emprestados</a></li>
-            <li><a href="./devolucao.php">devolução de livros</a></li>
-
-        </ul>
-    </nav>
-    <form method="post" class="formulario">
-        <label for="">nome_completo</label>
-        <input type="text" name="titulo">
-
-        <label for="">endereco</label>
-        <input type="text" name="publicacao">
-
-        <label for="">cpf</label>
-        <input type="text" name="local">
-
-        <label for="">data emprestimo</label>
-        <input type="date" name="pagina">
-
-        <label for="">data devolucao</label>
-        <input type="date" name="classificacao" id="">
-
-        <button>usuario</button>
-        <br><br>
-     
-
-        <button>adicionar livro</button>
-                <br><br>
-
-        <button type="submit">enviar</button>
-    </form>
-</body>
-
-</html>
-
-
 <?php
+$conn = mysqli_connect("localhost", "root", "", "biblioteca");
+if (!$conn) {
+    die("Erro na conexão");
+}
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $servername = "localhost";
-    $database = "biblioteca";
-    $username = "root";
-    $password = "";
 
-    $conn = mysqli_connect($servername, $username, $password, $database);
+    $usuario_id = $_POST["usuario_id"];
+    $obra_id = $_POST["obra_id"];
+    $data_emprestimo = $_POST["data_emprestimo"];
+    $data_devolucao = $_POST["data_devolucao"];
 
-    if (!$conn) {
-        die("falha na conexão: " . mysqli_connect_error());
-    }
-    echo "conectado com sucesso";
+    $sql = "INSERT INTO emprestimo (
+        usuario_id_usuario,
+        obra_id_obra,
+        data_emprestimo,
+        data_devolucao
+    ) VALUES (
+        '$usuario_id',
+        '$obra_id',
+        '$data_emprestimo',
+        '$data_devolucao'
+    )";
 
-    $titulo = $_POST["titulo"];
-    $publicacao = $_POST["publicacao"];
-    $local = $_POST["local"];
-    $pagina = $_POST["pagina"];
-    $clasificacao = $_POST["classificacao"];
-    $idioma = $_POST["idioma"];
-    $autor = $_POST["autor"];
-    $editora = $_POST["editora"];
-
-
-    $sql = "INSERT INTO obra(
-         Título_subtítulo,
-         Ano_publicacao,
-         local_publicacao, 
-         numero_pagina, 
-         classificacao,
-         Idioma, 
-         autor_id_autor,
-         editora_id_editora
-        ) VALUES (
-           '$titulo',
-           '$publicacao',
-           '$local',
-           '$pagina',
-           '$clasificacao',
-           '$idioma',
-           '$autor',
-           '$editora'
-        );";
-
-    $sql_autor = "SELECT id_autor FROM autor where id_autor  = '$autor'";
-    $result_tipo = mysqli_query($conn, $sql_autor);
-
-    if (mysqli_num_rows($result_tipo) > 0) {
-        $row_tipo = mysqli_fetch_assoc($result_tipo);
-        $tab_id = $row_tipo['id_autor'];
-    } else {
-        $sql_insert_tipo = "INSERT INTO autor (id_autor) VALUES ('$autor')";
-        mysqli_query($conn, $sql_insert_tipo);
-        $tab_id = mysqli_insert_id($conn);
-    }
-    // //////////////////////////////////////////////////////////////////////////////////////////////////
-    $sql_editora = "SELECT id_editora FROM editora where id_editora  = '$editora'";
-    $resultado = mysqli_query($conn, $sql_editora);
-
-    if (mysqli_num_rows($resultado) > 0) {
-        $tipo = mysqli_fetch_assoc($resultado);
-        $tab_editora = $tipo['id_editora'];
-    } else {
-        $sql_insert_tipo = "INSERT INTO editora (id_editora) VALUES ('$editora')";
-        mysqli_query($conn, $sql_insert_tipo);
-        $tab_editora = mysqli_insert_id($conn);
-    }
-
-
-
-
-
-
-    if (mysqli_query($conn, $sql)) {
-        echo "<br>Comando executado com sucesso";
-    } else {
-        echo "erro: " . "<br>" . mysqli_error($conn);
-    }
-    mysqli_close($conn);
+    mysqli_query($conn, $sql);
 }
 ?>
 
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Cadastro de Empréstimo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">Biblioteca</div>
+    <ul class="nav-links">
+       <li><a href="./cadastro_obra.php">cadastro livro</a></li>
+        <li><a href="./cadastro_autor.php">cadastro autor</a></li>
+        <li><a href="./cadastro_editora.php">cadastro editora</a></li>
+        <li><a href="./cadastro_usuario.php">cadastro usuario</a></li>
+        <li><a href="./cadastro_emprestimo.php">cadastro emprestimo</a></li>
+        <li><a href="livros_emprestados.php">Visualizar emprestimo</a></li>
+        <li><a href="devolucao.php">devolucao de emprestimo</a></li>
+    </ul>
+</nav>
+
+<main class="container2">
+<form method="post" class="formulario">
+
+    <h2>Cadastro de Empréstimo</h2>
+
+    <label>Usuário</label>
+    <input type="hidden" name="usuario_id" id="usuario_id" required>
+    <input type="text" id="usuario_nome" readonly>
+    <button type="button" onclick="abrirUsuarios()">Selecionar usuário</button>
+
+    <label>Obra</label>
+    <input type="hidden" name="obra_id" id="obra_id" required>
+    <input type="text" id="obra_titulo" readonly>
+    <button type="button" onclick="abrirObras()">Selecionar obra</button>
+
+    <label>Data do empréstimo</label>
+    <input type="date" name="data_emprestimo" required>
+
+    <label>Data da devolução</label>
+    <input type="date" name="data_devolucao" required>
+
+    <button type="submit">Registrar empréstimo</button>
+
+</form>
+</main>
+
+<div id="modalUsuarios" class="container-tabela">
+<h3>Usuários cadastrados</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Nome</th>
+<th>CPF</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<?php
+$res = mysqli_query($conn, "SELECT id_usuario, nome_completo, cpf FROM usuario");
+while ($u = mysqli_fetch_assoc($res)) {
+    echo "
+    <tr>
+        <td>{$u['id_usuario']}</td>
+        <td>{$u['nome_completo']}</td>
+        <td>{$u['cpf']}</td>
+        <td>
+            <button type='button' onclick=\"selecionarUsuario('{$u['id_usuario']}', '{$u['nome_completo']}')\">
+                Selecionar
+            </button>
+        </td>
+    </tr>";
+}
+?>
+</tbody>
+</table>
+</div>
+
+<div id="modalObras" class="container-tabela">
+<h3>Obras cadastradas</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Título</th>
+<th>Ano</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<?php
+$res = mysqli_query($conn, "SELECT id_obra, titulo_subtitulo, ano_publicacao FROM obra");
+while ($o = mysqli_fetch_assoc($res)) {
+    echo "
+    <tr>
+        <td>{$o['id_obra']}</td>
+        <td>{$o['titulo_subtitulo']}</td>
+        <td>{$o['ano_publicacao']}</td>
+        <td>
+            <button type='button' onclick=\"selecionarObra('{$o['id_obra']}', '{$o['titulo_subtitulo']}')\">
+                Selecionar
+            </button>
+        </td>
+    </tr>";
+}
+?>
+</tbody>
+</table>
+</div>
+
+<script>
+function abrirUsuarios() {
+    document.getElementById("modalUsuarios").style.display = "flex";
+}
+
+function abrirObras() {
+    document.getElementById("modalObras").style.display = "flex";
+}
+
+function selecionarUsuario(id, nome) {
+    document.getElementById("usuario_id").value = id;
+    document.getElementById("usuario_nome").value = nome;
+    document.getElementById("modalUsuarios").style.display = "none";
+}
+
+function selecionarObra(id, titulo) {
+    document.getElementById("obra_id").value = id;
+    document.getElementById("obra_titulo").value = titulo;
+    document.getElementById("modalObras").style.display = "none";
+}
+</script>
 
 
+</body>
+</html>
 
-
-
-
+<?php mysqli_close($conn); ?>

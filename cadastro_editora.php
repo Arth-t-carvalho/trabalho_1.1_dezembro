@@ -10,14 +10,14 @@
 
 <body>
 
-    <nav class="navbar">
+      <nav class="navbar">
         <div class="logo">Biblioteca</div>
         <ul class="nav-links">
             <li><a href="./cadastro_obra.php">cadastro livro</a></li>
             <li><a href="./cadastro_autor.php">cadastro autor</a></li>
             <li><a href="./cadastro_editora.php">cadastro editora</a></li>
-            <li><a href="./cadastro_emprestimo.php">cadastro emprestimo</a></li>
             <li><a href="./cadastro_usuario.php">cadastro usuario</a></li>
+            <li><a href="./cadastro_emprestimo.php">cadastro emprestimo</a></li>
         </ul>
     </nav>
 

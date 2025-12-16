@@ -5,219 +5,202 @@ $username = "root";
 $password = "";
 
 $conn = mysqli_connect($servername, $username, $password, $database);
-
 if (!$conn) {
-    die("Falha na conexão: " . mysqli_connect_error());
+    die("Falha na conexão");
 }
-
-$mensagem = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $titulo = $_POST["titulo"];
     $publicacao = $_POST["publicacao"];
     $local = $_POST["local"];
     $pagina = $_POST["pagina"];
-    $clasificacao = $_POST["classificacao"];
+    $classificacao = $_POST["classificacao"];
     $idioma = $_POST["idioma"];
     $autor_id = $_POST["autor_id"];
     $editora_id = $_POST["editora_id"];
 
     $sql = "INSERT INTO obra (
-               Título_subtítulo,
-               Ano_publicacao,
-               local_publicacao, 
-               numero_pagina, 
-               classificacao,
-               Idioma, 
-               autor_id_autor,
-               editora_id_editora
-            ) VALUES (
-                '$titulo',
-                '$publicacao',
-                '$local',
-                '$pagina',
-                '$clasificacao',
-                '$idioma',
-                '$autor_id',
-                '$editora_id'
-            );";
+        Título_subtítulo,
+        Ano_publicacao,
+        local_publicacao,
+        numero_pagina,
+        classificacao,
+        Idioma,
+        autor_id_autor,
+        editora_id_editora
+    ) VALUES (
+        '$titulo',
+        '$publicacao',
+        '$local',
+        '$pagina',
+        '$classificacao',
+        '$idioma',
+        '$autor_id',
+        '$editora_id'
+    )";
 
+    mysqli_query($conn, $sql);
 }
-
 ?>
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<title>Cadastro de Obra</title>
+<link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <nav class="navbar">
-        <div class="logo">Biblioteca</div>
-        <ul class="nav-links">
-            <li><a href="./cadastro_obra.php">cadastro livro</a></li>
-            <li><a href="./cadastro_autor.php">cadastro autor</a></li>
-            <li><a href="./cadastro_editora.php">cadastro editora</a></li>
-            <li><a href="./cadastro_emprestimo.php">cadastro emprestimo</a></li>
-            <li><a href="./cadastro_usuario.php">cadastro usuario</a></li>
-        </ul>
-    </nav>
+<nav class="navbar">
+    <div class="logo">Biblioteca</div>
+    <ul class="nav-links">
+        <li><a href="./cadastro_obra.php">cadastro livro</a></li>
+        <li><a href="./cadastro_autor.php">cadastro autor</a></li>
+        <li><a href="./cadastro_editora.php">cadastro editora</a></li>
+        <li><a href="./cadastro_usuario.php">cadastro usuario</a></li>
+        <li><a href="./cadastro_emprestimo.php">cadastro emprestimo</a></li>
 
-    <main class="container2">
-        
-        <form method="post" class="formulario">
+    </ul>
+</nav>
 
-            <label>Título e subtítulo da obra</label>
-            <input type="text" name="titulo" required>
+<main class="container2">
+<form method="post" class="formulario">
 
-            <label>Ano publicação</label>
-            <input type="date" name="publicacao" required>
+<h2>Cadastro de Obra</h2>
 
-            <label>Local publicação</label>
-            <input type="text" name="local">
+<label>Título e subtítulo</label>
+<input type="text" name="titulo" required>
 
-            <label>Número de páginas</label>
-            <input type="number" name="pagina">
+<label>Ano publicação</label>
+<input type="date" name="publicacao" required>
 
-            <label>Classificação</label>
-            <input type="text" name="classificacao">
+<label>Local publicação</label>
+<input type="text" name="local">
 
-            <label>Idioma</label>
-            <input type="text" name="idioma">
-            
-            <label>ID do Autor (Obrigatório)</label>
-            <input type="text" name="autor_id" required>
+<label>Número de páginas</label>
+<input type="number" name="pagina">
 
-            <label>ID da Editora (Obrigatório)</label>
-            <input type="text" name="editora_id" required>
-            <br><br>
+<label>Classificação indicativa</label>
+<select name="classificacao" required>
+    <option value="">Selecione</option>
+    <option value="Livre">Livre</option>
+    <option value="10">Não recomendado para menores de 10 anos</option>
+    <option value="12">Não recomendado para menores de 12 anos</option>
+    <option value="14">Não recomendado para menores de 14 anos</option>
+    <option value="16">Não recomendado para menores de 16 anos</option>
+    <option value="18">Não recomendado para menores de 18 anos</option>
+</select>
 
-            <button type="button" id="btnMostrarOcultar">ver autores</button>
-            <br><br>
+<label>Idioma</label>
+<input type="text" name="idioma">
 
-            <button type="button" id="mostrarEditora">Ver Editoras Cadastradas</button>
-            <br><br>
+<label>Autor</label>
+<div class="linha-dupla">
+    <input type="text" name="autor_id" id="autor_id" placeholder="ID" readonly required>
+    <input type="text" id="autor_nome_visual" placeholder="Nome do autor" readonly>
+</div>
+<button type="button" id="btnMostrarOcultar">Selecionar autor</button>
 
-            <button type="submit">Enviar Obra</button>
-        </form>
-    </main>
-<!-- /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
-<!-- primra tabela dos AUTORES  -->
-    <div id="meuContainer" class="container-tabela">
-        <h3>lidas dos autores</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID Autor</th>
-                    <th>Nome Autor</th>
-                    <th>Data Nascimento</th>
-                    <th>Gênero Livro</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php
-                $sql_autor = "SELECT id_autor, nome_completo, data_nascimento, genero_livro FROM autor";
-                $resultado_autor = mysqli_query($conn, $sql_autor);
+<label>Editora</label>
+<div class="linha-dupla">
+    <input type="text" name="editora_id" id="editora_id" placeholder="ID" readonly required>
+    <input type="text" id="editora_nome_visual" placeholder="Nome da editora" readonly>
+</div>
+<button type="button" id="mostrarEditora">Selecionar editora</button>
 
-                if ($resultado_autor) {
-                    while ($linha_autor = mysqli_fetch_array($resultado_autor)) {
-                        echo "<tr>";
-                        echo "<td>" . $linha_autor['id_autor'] . "</td>";
-                        echo "<td>" . $linha_autor['nome_completo'] . "</td>";
-                        echo "<td>" . $linha_autor['data_nascimento'] . "</td>";
-                        echo "<td>" . $linha_autor['genero_livro'] . "</td>";
-                        echo "<td><button type='button' data-autor-id='" . $linha_autor['id_autor'] . "'>Selecionar</button></td>";
+<button type="submit">Enviar Obra</button>
 
-                        echo "</tr>";
-                    }
-                } else {
-                     echo "<tr><td colspan='4'>Erro ao buscar autores: " . mysqli_error($conn) . "</td></tr>";
-                }
-                ?>
-            </tbody>
-        </table>
-    </div>
-<!-- /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
-<!-- /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
-<!-- SEGUNDA TABELA DAS EDTORA  -->
-    <div id="meuContainer2" class="container-tabela">
-        <h3>Lista de editoras</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>nome editora</th>
-                    <th>cnpj</th>
-                    <th>cnae</th>
-                    <th>selecione as editoras</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php
-                $sql_editora = "SELECT nome_emppresa, cnpj, cnae FROM editora";
-                $resultado_editora = mysqli_query($conn, $sql_editora);
+</form>
+</main>
 
-                if ($resultado_editora) {
-                    while ($linha_edi = mysqli_fetch_array($resultado_editora)) {
-                        echo "<tr>";
-                        echo "<td>" . $linha_edi['nome_emppresa'] . "</td>";
-                        echo "<td>" . $linha_edi['cnpj'] . "</td>";
-                        echo "<td>" . $linha_edi['cnae'] . "</td>";
-                        echo "<td><button type='button'>Selecionar</button></td>";
-                        echo "</tr>";
-                    }
-                }       
-                ?>
-            </tbody>
-        </table>
-    </div>
-<!-- /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
+<div id="meuContainer" class="container-tabela">
+<h3>Autores</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Nome</th>
+<th>Nascimento</th>
+<th>Gênero</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<?php
+$sql_autor = "SELECT id_autor, nome_completo, data_nascimento, genero_livro FROM autor";
+$r = mysqli_query($conn, $sql_autor);
+while ($a = mysqli_fetch_assoc($r)) {
+    echo "<tr>
+    <td>{$a['id_autor']}</td>
+    <td>{$a['nome_completo']}</td>
+    <td>{$a['data_nascimento']}</td>
+    <td>{$a['genero_livro']}</td>
+    <td>
+    <button type='button' onclick=\"selecionarAutor('{$a['id_autor']}', '{$a['nome_completo']}')\">Selecionar</button>
+    </td>
+    </tr>";
+}
+?>
+</tbody>
+</table>
+</div>
 
-    <div id="meuContainer2" class="container-tabela">
-        <h3>Lista de Editoras (Para referência de ID)</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID Editora</th>
-                    <th>Nome da Editora</th>
-                    <th>ID Antigo?</th> <th>Cidade</th> </tr>
-            </thead>
-            <tbody>
-                <tr><td>1</td><td>Editora A</td><td>456</td><td>São Paulo</td></tr>
-                <tr><td>2</td><td>Editora B</td><td>789</td><td>Rio de Janeiro</td></tr>
-                <tr><td>3</td><td>Editora C</td><td>101</td><td>Belo Horizonte</td></tr>
-            </tbody>
-        </table>
-        
-        </div>
+<div id="meuContainer2" class="container-tabela">
+<h3>Editoras</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Nome</th>
+<th>CNPJ</th>
+<th>CNAE</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<?php
+$sql_editora = "SELECT id_editora, nome_emppresa, cnpj, cnae FROM editora";
+$r2 = mysqli_query($conn, $sql_editora);
+while ($e = mysqli_fetch_assoc($r2)) {
+    echo "<tr>
+    <td>{$e['id_editora']}</td>
+    <td>{$e['nome_emppresa']}</td>
+    <td>{$e['cnpj']}</td>
+    <td>{$e['cnae']}</td>
+    <td>
+    <button type='button' onclick=\"selecionarEditora('{$e['id_editora']}', '{$e['nome_emppresa']}')\">Selecionar</button>
+    </td>
+    </tr>";
+}
+?>
+</tbody>
+</table>
+</div>
 
-    <script>
-        // Lógica para mostrar/ocultar Autores
-        document.getElementById('btnMostrarOcultar').addEventListener('click', function (e) {
-            const container = document.getElementById('meuContainer');
-            if (container.style.display === "none" || container.style.display === "") {
-                container.style.display = "block";
-            } else {
-                container.style.display = "none";
-            }
-        });
+<script>
+document.getElementById('btnMostrarOcultar').onclick = () => {
+    document.getElementById('meuContainer').style.display = 'block';
+};
 
-        document.getElementById("mostrarEditora").addEventListener('click', function (e){
-            const editora = document.getElementById('meuContainer2');
-            if(editora.style.display === "none" || editora.style.display === ""){
-                editora.style.display = "block";
-            }else{
-                editora.style.display = "none"
-            }
-        });
-    </script>
+document.getElementById('mostrarEditora').onclick = () => {
+    document.getElementById('meuContainer2').style.display = 'block';
+};
+
+function selecionarAutor(id, nome) {
+    document.getElementById('autor_id').value = id;
+    document.getElementById('autor_nome_visual').value = nome;
+    document.getElementById('meuContainer').style.display = 'none';
+}
+
+function selecionarEditora(id, nome) {
+    document.getElementById('editora_id').value = id;
+    document.getElementById('editora_nome_visual').value = nome;
+    document.getElementById('meuContainer2').style.display = 'none';
+}
+</script>
 
 </body>
-
 </html>
-<?php 
-mysqli_close($conn); 
-?>
+
+<?php mysqli_close($conn); ?>

@@ -15,10 +15,11 @@
             <li><a href="./cadastro_obra.php">cadastro livro</a></li>
             <li><a href="./cadastro_autor.php">cadastro autor</a></li>
             <li><a href="./cadastro_editora.php">cadastro editora</a></li>
-            <li><a href="./cadastro_emprestimo.php">cadastro emprestimo</a></li>
             <li><a href="./cadastro_usuario.php">cadastro usuario</a></li>
+            <li><a href="./cadastro_emprestimo.php">cadastro emprestimo</a></li>
         </ul>
     </nav>
+    <main class="container2">
     <form method="post" class="formulario">
         <label for="">nome_completo</label>
         <input type="text" name="nome">
@@ -36,6 +37,7 @@
 
         <button type="submit">enviar</button>
     </form>
+    </main>
 </body>
 
 </html>

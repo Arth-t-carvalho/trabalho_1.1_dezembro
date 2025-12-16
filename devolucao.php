@@ -1,116 +1,90 @@
 <?php
-$servername = "localhost";
-$database = "biblioteca";
-$username = "root";
-$password = "";
+$conn = mysqli_connect("localhost", "root", "", "biblioteca");
+if (!$conn) die("Erro na conexão");
 
-$conn = mysqli_connect($servername, $username, $password, $database);
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $id = $_POST["id_emprestimo"];
+
+    mysqli_query($conn, "
+        UPDATE emprestimo 
+        SET status = 'DEVOLVIDO'
+        WHERE id_emprestimo = '$id'
+    ");
+}
+
+$res = mysqli_query($conn, "
+SELECT 
+    e.id_emprestimo,
+    e.nome_completo,
+    e.cpf,
+    e.data_devolucao,
+    o.titulo_subtitulo
+FROM emprestimo e
+JOIN obra o ON o.id_obra = e.obra_id_obra
+WHERE e.status != 'DEVOLVIDO'
+");
 ?>
 
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lista de Empréstimos</title>
-    <link rel="stylesheet" href="style.css">
-  
-
+<meta charset="UTF-8">
+<title>Devolução</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <nav class="navbar">
     <div class="logo">Biblioteca</div>
     <ul class="nav-links">
-        <li><a href="./cadastro_obra.php">cadastro livro</a></li>
-        <li><a href="./cadastro_autor.php">cadastro autor</a></li>
-        <li><a href="./cadastro_editora.php">cadastro editora</a></li>
-        <li><a href="./cadastro_emprestimo.php">cadastro emprestimo</a></li>
-        <li><a href="./cadastro_usuario.php">cadastro usuario</a></li>
-        <li><a href="./livros_emprestados.php">livros emprestados</a></li>
-        <li><a href="./devolucao.php">devolução de livros</a></li>
+        <li><a href="livros_emprestados.php">Empréstimos</a></li>
+        <li><a href="devolucao.php">Devolução</a></li>
     </ul>
 </nav>
 
-<h3 style="text-align:center;">Lista de Empréstimos</h3>
+<main class="container2">
+<div class="formulario">
+
+<h2>Devolução de Livros</h2>
 
 <table>
-    <thead>
-        <tr>
-            <th>id_emprestimo</th>
-            <th>nome_completo</th>
-            <th>endereco</th>
-            <th>cpf</th>
-            <th>data_emprestimo</th>
-            <th>data_devolucao</th>
-            <th>usuario_id_usuario</th>
-            <th>status</th>
-            <th>obra_id_obra</th>
-            <th>Ação</th>
-        </tr>
-    </thead>
-    <tbody>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Nome</th>
+    <th>CPF</th>
+    <th>Obra</th>
+    <th>Prev. Devolução</th>
+    <th>Ação</th>
+</tr>
+</thead>
+<tbody>
 
-    <?php
-    $sql = "SELECT id_emprestimo, nome_completo, endereco, cpf, data_emprestimo, 
-            data_devolucao, usuario_id_usuario, status, obra_id_obra 
-            FROM emprestimo";
+<?php
+while ($row = mysqli_fetch_assoc($res)) {
+    echo "<tr>
+        <td>{$row['id_emprestimo']}</td>
+        <td>{$row['nome_completo']}</td>
+        <td>{$row['cpf']}</td>
+        <td>{$row['titulo_subtitulo']}</td>
+        <td>{$row['data_devolucao']}</td>
+        <td>
+            <form method='post'>
+                <input type='hidden' name='id_emprestimo' value='{$row['id_emprestimo']}'>
+                <button>Devolver</button>
+            </form>
+        </td>
+    </tr>";
+}
+?>
 
-    $resultado = mysqli_query($conn, $sql);
-
-    if ($resultado) {
-        while ($linha = mysqli_fetch_array($resultado)) {
-            echo "<tr>";
-            echo "<td>{$linha['id_emprestimo']}</td>";
-            echo "<td>{$linha['nome_completo']}</td>";
-            echo "<td>{$linha['endereco']}</td>";
-            echo "<td>{$linha['cpf']}</td>";
-            echo "<td>{$linha['data_emprestimo']}</td>";
-            echo "<td>{$linha['data_devolucao']}</td>";
-            echo "<td>{$linha['usuario_id_usuario']}</td>";
-            echo "<td>{$linha['status']}</td>";
-            echo "<td>{$linha['obra_id_obra']}</td>";
-            echo "<td><button onclick=\"abrirModal('{$linha['id_emprestimo']}')\">Selecionar</button></td>";
-            echo "</tr>";
-        }
-    } else {
-        echo "<tr><td colspan='10'>Erro ao buscar dados: " . mysqli_error($conn) . "</td></tr>";
-    }
-    ?>
-
-    </tbody>
+</tbody>
 </table>
 
-<div class="modal-bg" id="modal-bg">
-    <div class="modal">
-    <label for="">digite a data que vc esta devolvendo esse livro</label>
-    <input type="date" name="data">
-
-    <label for="">selecione o livro que vc deseja pegar</label>
-    <select>
-<option value="">1</option>
-<option value="">1</option>
-<option value="">1</option>
-
-    </select>
-
-
-
-        <p id="info"></p>
-        <button class="close-btn" onclick="fecharModal()">Fechar</button>
-    </div>
 </div>
-
-<script>
-function abrirModal(id) {
-    document.getElementById("info").innerHTML = "Você selecionou o empréstimo ID: <b>" + id + "</b>";
-    document.getElementById("modal-bg").style.display = "flex";
-}
-
-function fecharModal() {
-    document.getElementById("modal-bg").style.display = "none";
-}
-</script>
+</main>
 
 </body>
 </html>
+
+<?php mysqli_close($conn); ?>
